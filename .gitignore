@@ -1,0 +1,24 @@
+# Exclude local-only files
+sessions/
+state.db*
+cache/
+logs/
+audio_cache/
+image_cache/
+sandboxes/
+pairing/
+cron/
+hooks/
+pastes/
+*.tar.gz
+*.bak
+*.log
+processes.json
+update_check
+hermes-memory-skills.tar.gz
+models_dev_cache.json
+ollama_cloud_models.json
+
+# OS files
+.DS_Store
+Thumbs.db

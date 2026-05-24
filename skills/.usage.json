@@ -1,0 +1,67 @@
+{
+  "api-adapter-layer": {
+    "archived_at": null,
+    "created_at": "2026-05-18T08:13:44.205963+00:00",
+    "created_by": "agent",
+    "last_patched_at": "2026-05-23T09:35:57.727485+00:00",
+    "last_used_at": "2026-05-23T09:36:08.810081+00:00",
+    "last_viewed_at": "2026-05-23T09:36:08.806680+00:00",
+    "patch_count": 9,
+    "pinned": false,
+    "state": "active",
+    "use_count": 17,
+    "view_count": 17
+  },
+  "find-skills": {
+    "archived_at": null,
+    "created_at": "2026-05-24T13:31:51.490621+00:00",
+    "created_by": null,
+    "last_patched_at": "2026-05-24T17:05:58.552298+00:00",
+    "last_used_at": "2026-05-24T17:05:39.167171+00:00",
+    "last_viewed_at": "2026-05-24T17:05:39.152605+00:00",
+    "patch_count": 4,
+    "pinned": false,
+    "state": "active",
+    "use_count": 4,
+    "view_count": 4
+  },
+  "prompt-optimizer": {
+    "archived_at": null,
+    "created_at": "2026-05-24T13:32:29.450599+00:00",
+    "created_by": null,
+    "last_patched_at": null,
+    "last_used_at": "2026-05-24T13:32:29.453971+00:00",
+    "last_viewed_at": "2026-05-24T13:32:29.450611+00:00",
+    "patch_count": 0,
+    "pinned": false,
+    "state": "active",
+    "use_count": 1,
+    "view_count": 1
+  },
+  "qa-test-planner": {
+    "archived_at": null,
+    "created_at": "2026-05-23T17:46:07.170025+00:00",
+    "created_by": null,
+    "last_patched_at": "2026-05-23T18:06:07.468677+00:00",
+    "last_used_at": "2026-05-23T18:05:06.084857+00:00",
+    "last_viewed_at": "2026-05-23T18:05:06.071415+00:00",
+    "patch_count": 4,
+    "pinned": false,
+    "state": "active",
+    "use_count": 6,
+    "view_count": 6
+  },
+  "robot-framework-integration": {
+    "archived_at": null,
+    "created_at": "2026-05-18T11:01:10.659955+00:00",
+    "created_by": "agent",
+    "last_patched_at": "2026-05-24T10:45:20.135330+00:00",
+    "last_used_at": "2026-05-24T10:44:33.696280+00:00",
+    "last_viewed_at": "2026-05-24T10:44:33.683723+00:00",
+    "patch_count": 222,
+    "pinned": false,
+    "state": "active",
+    "use_count": 172,
+    "view_count": 172
+  }
+}

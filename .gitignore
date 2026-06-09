@@ -7,8 +7,6 @@ audio_cache/
 image_cache/
 sandboxes/
 pairing/
-cron/
-hooks/
 pastes/
 *.tar.gz
 *.bak

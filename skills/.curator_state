@@ -1,9 +1,9 @@
 {
-  "last_report_path": null,
-  "last_run_at": "2026-05-18T03:42:24.434883+00:00",
-  "last_run_duration_seconds": null,
-  "last_run_summary": "deferred first run — curator seeded, will run after one interval; use `hermes curator run --dry-run` to preview now",
+  "last_report_path": "C:\\Users\\li527\\AppData\\Local\\hermes\\logs\\curator\\20260609-035745",
+  "last_run_at": "2026-06-09T03:57:45.501126+00:00",
+  "last_run_duration_seconds": 316.07043,
+  "last_run_summary": "auto: no changes; llm: ---\n\n## Curator pass summary\n\n**Scope:** 10 agent-created skills → 2 consolidations → 8 remaining (+2 archived). No prunings.\n\n### Clusters identified and processed\n\n**Cluster 1 — RF test data extraction (`rf-log-data-enrichment` + `rf-test…\narchived 2 skill(s):\n  • project-tree-mirror-with-content → hermes-terminal-windows-sandbox-quirks\n  • rf-log-data-enrichment → rf-test-data-management\nfull report: hermes curator status\nkeep an umbrella stable: hermes curator pin hermes-terminal-windows-sandbox-quirks",
   "last_run_summary_shown_at": null,
   "paused": false,
-  "run_count": 0
+  "run_count": 3
 }

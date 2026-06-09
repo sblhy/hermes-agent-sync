@@ -1,7 +1,7 @@
 ---
 name: systematic-debugging
 description: "4-phase root cause debugging: understand bugs before fixing."
-version: 1.1.0
+version: 1.2.0
 author: Hermes Agent (adapted from obra/superpowers)
 license: MIT
 platforms: [linux, macos, windows]
@@ -156,7 +156,7 @@ search_files("variable_name\\s*=", path="src/", file_glob="*.py")
 
 ---
 
-## Common Pitfall: pip Shows Installed but Module Files Missing
+## Common Pitfall #1: pip Shows Installed but Module Files Missing
 
 **Symptom:** `pip show <package>` reports the package installed (version X.X, Location: site-packages), but `import package` fails with `ModuleNotFoundError` or `ImportError`, and the package's `__init__.py` (or other core files) do not exist on disk.
 
@@ -187,6 +187,78 @@ pip install --force-reinstall $(pip show <package> | grep ^Name: | cut -d' ' -f2
 **After fix:** verify `import package; from package.version import parse` succeeds.
 
 **Why not just pip uninstall + install:** `pip uninstall` may fail if dist-info is incomplete; `--force-reinstall` bypasses the uninstall step and re-extracts from the wheel.
+
+**Do NOT capture as a tool failure.** This is an environment/package-manager state issue, not a permanent tool defect.
+
+## Common Pitfall #2: `import X` Succeeds but `from X.submodule import Y` Fails (Namespace Package Shadowing)
+
+**Symptom:** `import <package>` returns without error, but `from <package>.<submodule> import <name>` raises `ModuleNotFoundError: No module named '<package>.<submodule>'`. `pip show` reports the package installed normally.
+
+**Root cause:** The package directory on disk contains none of its expected `.py` files — only stray artifacts (e.g. a `homebrew/` subdir from another tool). Python finds the directory and loads it as a **namespace package** (a directory without `__init__.py`). The top-level `import X` appears to succeed because the namespace loader attaches silently, but no actual submodules exist to import from.
+
+This is a partial corruption or cross-contamination: pip's wheel extraction was interrupted, or a stale unrelated directory with the same name shadows the real package.
+
+**Diagnosis — exact Python checks (in order):**
+
+```python
+import <package>
+
+# 1. Check spec type — NamespaceLoader = empty directory
+print(<package>.__spec__)
+# → ModuleSpec(loader=NamespaceLoader(...)) ← THE KEY SIGNATURE
+
+# 2. Check __file__ — None for namespace packages
+print(<package>.__file__)
+# → None  ← never valid for a real package
+
+# 3. Find the package on disk
+print(<package>.__path__)
+# → NamespacePath(['C:\\Python311\\Lib\\site-packages\\<package>'])
+
+# 4. Inspect directory contents
+import os
+print(os.listdir(<package>.__path__[0]))
+# → ['homebrew'] or []  ← NO .py files
+
+# 5. Confirm submodule can never be found
+import importlib
+print(importlib.util.find_spec('<package>.<submodule>'))
+# → None  ← confirms submodule doesn't exist
+```
+
+**Contrast with a healthy package:**
+
+```python
+import packaging; print(packaging.__spec__)
+# → ModuleSpec(..., loader=<_frozen_importlib_external.SourceFileLoader...>)
+print(packaging.__file__)
+# → C:\Python311\Lib\site-packages\packaging\__init__.py
+os.listdir(packaging.__path__[0])
+# → ['__init__.py', '__pycache__', 'version.py', 'specifiers.py', ...]
+```
+
+**Shortcut one-liner (checks #1 + #2 simultaneously):**
+
+```bash
+python -c "import packaging; print(type(packaging.__spec__.loader).__name__, packaging.__file__)"
+# → NamespaceLoader None  ← bad
+# → SourceFileLoader C:\...\packaging\__init__.py  ← good
+```
+
+**Fix:** Same as Pitfall #1 — force-reinstall:
+
+```bash
+pip install --force-reinstall <package>
+```
+
+**After-fix verification:**
+```bash
+python -c "from <package>.<submodule> import <name>; print('OK')"
+```
+
+**Key insight:** `import X` succeeding is NOT proof the package is intact. Trust submodule imports, or check `__spec__` / `__file__`. A namespace package is indistinguishable from a real package at `import` time but has zero functionality.
+
+**Real-world example (RIDE GUI crash):** The `packaging` package's directory at `site-packages/packaging/` contained only a `homebrew/` subfolder and no `.py` files. `import packaging` worked as a namespace package, but `from packaging.version import parse` raised `ModuleNotFoundError`. RIDE's `versioncomparator.py` imported this, causing the entire application to crash silently (no console output with `pythonw.exe`). Running RIDE with `python.exe` instead of `pythonw.exe` revealed the traceback.
 
 **Do NOT capture as a tool failure.** This is an environment/package-manager state issue, not a permanent tool defect.
 
@@ -360,10 +432,13 @@ If you catch yourself thinking:
 ## GUI Application Startup Diagnostics
 
 **Pattern:** When debugging GUI apps (e.g., RIDE, wxPython apps) that fail to launch:
+
+- **Always test with `python.exe` first** (console window) to see crash output — `pythonw.exe` (no console) swallows all tracebacks
 - Launch via subprocess with `stdout=PIPE, stderr=PIPE` and a short timeout (10s)
 - **Process still alive after timeout = GUI launched successfully** (main thread waiting on GUI event loop)
 - Process exited immediately = crash, inspect `stdout`/`stderr`
 - `TimeoutExpired` exception = expected for GUI apps, not an error — catch it and kill the process
+- **Common silent crash:** namespace package shadowing (see Pitfall #2) causes import failures that silently kill pythonw. Always capture stderr.
 
 **RIDE bundled RF version mismatch — secondary crash masking real error:**
 

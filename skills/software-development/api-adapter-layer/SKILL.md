@@ -83,8 +83,8 @@ Write the adapter, then:
 ### Alternative: Direct use (no adapter)
 If the target library is already a Robot Framework keyword library, the consumer RF files
 can be converted to call the target keywords directly — no adapter needed. This is simpler
-and avoids maintaining a shim layer. See `references/macli-api-adapter-windows.md` for a
-real example where the user explicitly chose this approach over the adapter pattern.
+and avoids maintaining a shim layer. *(The referenced case study — a MaCliApi Windows migration — was
+archived in 2026-05 as a session-closed artifact; the class-level pattern remains valid.)*
 
 ## Key pitfalls
 

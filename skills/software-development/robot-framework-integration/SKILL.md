@@ -19,11 +19,14 @@ This skill covers integrating custom Python libraries with Robot Framework (RF) 
 
 **Core challenge:** RF does not pass plain Python `dict` — it passes `DotDict` (a dict subclass). Libraries that do `type(x) == dict` or `isinstance(x, dict)` may fail unexpectedly. Libraries that call `json.loads()` on what they expect to be a JSON string will fail on `DotDict`.
 
-**References:**
-- `references/rf-return-deprecation.md` — RF 6.x `[Return]` → `RETURN` fix (127 replacements, 2026-05)
-- `references/rf-architecture-may2026.md` — RF test suite two-layer architecture (field_definitions.robot vs common.robot)
+- `references/kcos-ksmp-test-architecture.md`
+- `references/xml-driven-test-generation.md`
+- `references/kcos-ksmp-field-gen.md`
 - `references/rf-xml-audit-methodology.md` — RF与XML交叉核验流程（FIX ID冲突/SES空壳接口/[Return]等）
-- `references/test-case-generator.md` — RF测试用例生成：Excel映射表→.robot文件（KCOS/SES适配器接口）; KCOS→SES转发适配测试WF另见references/kcos-ses-forwarding-tests.md
+- `references/update-interface-defs-from-xml.md` — Update RF field definitions from updated XML interface specs
+- `references/rf-control-syntax.md` — IF/END `${{}}` vs `${}` syntax
+- `references/test-case-generator.md`
+- `references/rf-common-params-types.md`
 
 ## Dynamic API Libraries
 

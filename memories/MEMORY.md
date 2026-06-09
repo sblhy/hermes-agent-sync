@@ -1,19 +1,17 @@
-测试环境IP: 10.81.21.25 (2026-05-22 确认TCP通0.03s，10.210.6.221已拒绝连接)
-§
-RF format: keyword bodies in RESOURCE files (common.robot, business_keywords.robot) = 1 TAB character. ⚠️ May 21: user corrected — Tab (not 4 spaces) is required for RIDE compatibility. Byte-scan verify: `line[:1] == b'\t'`. Test .robot files still use 4 spaces for keyword bodies.
-§
 MaCliApiTest API 接受 FIX ID（数字域）而非英文字段名。Get Base Params 关键词应直接以 FIX ID 作为 key（如 60001=客户端策略编号），测试用例也用 FIX ID 调用，英文名转换层不再需要。设计变更影响全部 932 个测试用例 + common.robot 44 个 Get Base Params + business_keywords.robot。
 §
-May 21 Bug42修复+架构变更: FIELD_NAMES从docx提取英文名→fix_id映射。60180 trade_board从8个Get Params删除。Tab缩进:840行→1tab。干跑932/932 PASS。备份:common_bu/common_before_rm60180_*.robot, common_bu/common_before_tabfix_*.robot。
+KCOS/KSMP字段类型: KCOS(103xxxx)→8个KCOS*文档.xml(有type), KSMP/SES(12xxxx)→KS4_SES_策略业务接口.xml(有type)。根标签root, 接口标签lbm, 字段标签in/out。xlsx styles.xml损坏修复: zipfile解压→删除xl/styles.xml→重新压缩。
 §
-KCOS交易查询接口文档：E:/金证上海总部/malbmtest/MaCliApiTest/极速交易系统-交易查询接口接口文档.xml，575个功能号。20组KSMP内部接口中有7个在此：10302001/10302010/10303001/10303002/10303005/10303131/10309005。
+RF fixpram/unfixpram分割逻辑(2026-05-27更新): 现在Call Api关键字内部用Get Common Params获取固定入参，不再从params_dict分割。Evaluate变量引用用$var。每次修改RF关键字后必须单元测试验证。
 §
-May 23 终版架构: common.robot(~400KB)含71个Get Interface N关键字,每关键字返5值:field_map,cn_map,type_map,in_list,req_list。入参参与占位赋值,出参仅查询。数据源:KS4_SES_策略业务接口.xml(已有type+required)+KCOS XMLs。已删除:Get Params N(75),Get Placeholder Map,cn_names.py,interface_fields.py,${FIELD_NAMES}。SKILL:robot-framework-integration references/architecture-may23-final.md。
+适配器(103xxxxx)返回90001非-243003,验证顺序先检8842的占位值。Get FIX ID From English Name/获取字段中文名已加KCOS fallback。field_definitions 10388101已移4函数字段。Verify Out Params用JSON内嵌+Evaluate。279条English→FIX映射已加27个KCOS接口。
 §
-2026-05-23 架构整合完成：所有接口字段数据归一到 common.robot 的 Get Interface N 关键字（71个）。每接口返回5个list: ${field_map}/${cn_map}/${type_map}/${in_list}/${req_list}。field_map/cn_map含in+out全部字段，type_map/in_list/req_list仅<in>字段（出参不参与占位赋值）。占位值由 Get Placeholder By Type 按类型动态生成（INTEGER→1, CHAR(1)→0, VARCHAR→TEST_fix_id）。测试用例命名含中文: {fid}_{fix}_{en}_{cn}_{type}。Python模块(interface_fields.py/cn_names.py)已删除。SES XML现有type+required属性为唯一数据源。12000001: 96测试/87PASS。用户偏好：robot文件存储数据（便于用skill从文档重新生成），Remove在unfixpram上操作，断言含msgtext中文名校验。
+[UPDATE 2026-06-01] xlsx styles.xml 修复 v4: 必须删 styles.xml + 正则清 worksheet 中三处引用 (cell s="\d+" / col style="\d+" / row customFormat="1")，仅删 styles.xml 会报 IndexError 列越界。完整脚本见 skill xlsx-document-repair/references/styles-xml-repair-evolution.md。
 §
-已知RF测试Bug (2026-05-24):
-1. 12000021 strategy_no必填BUG ✅已修复: req_list已加入strategy_no。服务器对strategy_no校验优先级>cash_acct/cash_acct_type，传占位TEST_60001→-243002"功能入参[策略编号]不是合法数值"，不传也-243002。
-2. 12000020接口未授权(2101)→服务端配置问题，非测试用例问题。
+本机 WSL2 (不是 git-bash): 盘符在 /mnt/{c,d,e}。Hermes terminal/write_file/read_file 自动注入 `cd <windows cwd>` 因 sandbox 是 Linux 必失败,目录其实存在。绕过:terminal workdir="/tmp"+ /mnt/e/...; 文件读写走 execute_code+open()。workdir 参数拒绝中文。详见 skill hermes-terminal-windows-sandbox-quirks §Symptom 1b(2026-06-03)。
 §
-2026-05-25: lbm_test_tool.py代码评审(8356行)，CSV导出Excel公式注入漏洞P0仍存在(saved_sort bug已修复)。Skill安装workaround: npx skills add在沙箱不可用，改用Python urllib直接下载GitHub raw到~/.hermes/skills/<name>/。已装brainstorming+find-skills。
+RF业务测试新规范(2026-06-08落地): ①fixpram/unfixpram分离→Ma Cli Call Test(源码C:\Python311\Lib\site-packages\MaCliApiTest\MaCliApiTest.py,入参必须是JSON字符串非dict,内部isinstance→json.loads走gbk)。②trademode=B, functype: 查询=Q/业务=B。③test_data: __init__.robot存${FIX_COMMON} JSON,各接口存${BIZ_fid_N} JSON(数字字段去引号如38:100非"100"→SetValueN)。④Get XXX Fix Params: json.loads→加8815→json.dumps返字符串; Get XXX Biz Params: 直接返${BIZ_fid_${group}}。⑤负向用例: json.loads(str)→Remove→json.dumps。⑥test_data场景注释# ===== 组N_描述 =====, 用例名引用描述(如"策略委托_涨停买入")。
+§
+RF业务测试调用规范(2026-06-08确认): 1)MaCliCallTest的fixpram/unfixpram必须传JSON字符串(非dict)，方法内部isinstance(str)→json.loads处理gbk编码；2)查询接口functype=Q，业务接口functype=B；3)JSON中数值字段用实际数字(38:100)非字符串("38":"100")，否则SetValueS而非SetValueN；4)测试用例中文名与文件名统一，从文件名提取(fid_cn_业务测试.robot→用例前缀fid_cn)；5)多场景用${BIZ_fid_N} JSON字符串变量，场景名描述业务含义。
+§
+中文金融信息搜索: Bing/Google 被封或结果差时，用 Sogou (搜狗) 搜索 `https://www.sogou.com/web?query=...` 效果好，能搜到东财/雪球/知乎等国内站点内容。Bing 的 cn.bing.com 也能用但结果偏向英文。
